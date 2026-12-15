@@ -1,11 +1,11 @@
 {
   "version": 1,
   "files": {
-    "index.md": "b156d568d99c877960aa65f67c8e1a87e6dc8f209ce8fbf646207b8a3eb2e140",
-    "learning.md": "1e79591cb36257e813ab736a1256ce1bb4ec8b9aa4a21da71a12b9fff05fbf91",
-    "research.md": "59db812e5da5331fcbe2119de2365e3bec7c9ed25c85abd10ee72986c8f52375",
-    "paper-reviews.md": "cbf1647891d860008d27b4a2ad3569631c67bb45f30e93117a5035e0fe0c2f44",
-    "notes.md": "09929e59e8bbdbada1932f68926d6d22f8e4306ee7096c4265cf69f98db62e1c",
-    "about.md": "6075be472e5c6d055ee3b27986a47255e8c1b063015e0be55a281dd63a9cc775"
+    "index.md": "26fb861f192a32f58a888966862b2a57daf9374d672fe6fd3f1c4b5b2bf070ac",
+    "learning.md": "c40778c3d4d69b33479b06c3f2bfcdb7b0785902d5d3a1f20bb179f86e7a94fe",
+    "research.md": "15e1adc549fad9a4fc33f2e5de30c8a1cce53f56161d34cd818b094a1016c48c",
+    "paper-reviews.md": "0d76a8f93f731836aa5b25ce0a01122b80c264f8e4fdbdb2d19b212dd7f8d58f",
+    "notes.md": "41e696a7549d88d33a8dc9a4f798782f5fe8362b9976baba89cceaf25730c867",
+    "about.md": "e2c79abf1fe59f10daa370e267d822a565ac8ff4fa4dfab86659b9f7e4e26567"
   }
 }

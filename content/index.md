@@ -1,19 +1,30 @@
 ---
-title: "Yeji Cho"
+title: "Sticky Notes & Thoughts"
 publish: true
 draft: false
 cssclasses: [knowledge-landing, knowledge-home]
 ---
 
-A personal space for notes, questions, and reflections on AI and security.
+A personal log of learning, research, and curiosity in AI and security.
 
-## Explore
+> [!info] About
+> Hi, I'm **Yeji Cho**, exploring the intersection of *AI* and *security*.
+>
+> Think of this space as a living map of my studies, research, and random curiosity — a place where scattered notes sit side by side until they quietly connect into new insights. Thanks for stopping by!
+>
+> Find me on [GitHub](https://github.com/yj-aisec).
 
-- **[Learning](learning)** 공부한 개념과 기술, 구현하며 배운 내용을 정리합니다.
-- **[Research](research)** 직접 하는 연구의 문제와 접근법, 실험 과정과 결과를 기록합니다.
-- **[Paper Reviews](paper-reviews)** 읽은 논문의 문제와 방법, 결과와 한계를 제 관점에서 정리합니다.
-- **[Notes](notes)** 연구하다 떠오른 질문과 가설, 아이디어와 짧은 메모를 모읍니다.
+## What's Inside
 
-## 최근 공개 글
+- **[Learning](learning)**
+  - *No posts yet.*
+- **[Research](research)**
+  - *No posts yet.*
+- **[Paper Reviews](paper-reviews)**
+  - *No posts yet.*
+- **[Notes](notes)**
+  - *No posts yet.*
 
-아직 공개한 글이 없습니다.
+## Recent Posts
+
+No published posts yet.

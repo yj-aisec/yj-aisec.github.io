@@ -12,7 +12,7 @@ const { unified } = await import(pathToFileURL(require.resolve('unified')).href)
 const { default: markdown } = await import(pathToFileURL(require.resolve('remark-parse')).href);
 const parseMarkdown = unified().use(markdown);
 const digest = (data) => crypto.createHash('sha256').update(data).digest('hex');
-const categories = new Set(['ML', 'LLM', 'Research', 'Insight']);
+const categories = new Set(['Learning', 'Research', 'Paper Reviews', 'Notes', 'About', 'ML', 'LLM', 'Insight']);
 const errors = [];
 function fail(message) { throw new Error(message); }
 function relativeName(value) {
@@ -56,7 +56,7 @@ function validateMetadata(meta) {
   if (typeof meta.title !== 'string' || !meta.title.trim()) fail('공개 노트 제목 누락');
   if (!categories.has(meta.category)) fail('공개 노트 category 오류');
   if (!['ko','en'].includes(meta.language)) fail('공개 노트 language 오류');
-  if (!['concept','paper','experiment','project','question','hypothesis','reflection'].includes(meta.type)) fail('공개 노트 type 오류');
+  if (!['concept','paper','experiment','project','question','hypothesis','reflection','note','profile'].includes(meta.type)) fail('공개 노트 type 오류');
   if (!['draft','in-progress','completed'].includes(meta.status)) fail('공개 노트 status 오류');
   if (!Array.isArray(meta.tags) || meta.tags.some((tag) => typeof tag !== 'string')) fail('공개 노트 tags 오류');
   for (const key of ['created','updated']) if (typeof meta[key] !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(meta[key])) fail('공개 노트 날짜 오류');
@@ -72,7 +72,9 @@ function makePlan() {
   const selected = new Set();
   for (const [rel, note] of notes) {
     if (!note.valid || note.meta.publish !== true) continue;
-    if (!categories.has(rel.split('/')[0])) fail('최상위 네 카테고리 이외의 공개 요청 차단');
+    if (rel.startsWith('Inbox/')) fail('Inbox 초안은 발행할 수 없습니다. 먼저 정리 폴더로 옮기세요');
+    if (note.meta.status !== 'completed') fail('정리 완료(completed) 글만 공개할 수 있습니다');
+    if (rel !== 'About.md' && !categories.has(rel.split('/')[0])) fail('공개 섹션 이외의 노트 차단');
     validateMetadata(note.meta);
     selected.add(rel);
   }
@@ -128,30 +130,46 @@ function makePlan() {
     safeMeta.publish = true;
     safeMeta.draft = false;
     scan(JSON.stringify(safeMeta));
-    output.set(rel, Buffer.from(`---\n${YAML.stringify(safeMeta)}---\n${body}`));
+    output.set(rel === 'About.md' ? 'about.md' : rel, Buffer.from(`---\n${YAML.stringify(safeMeta)}---\n${body}`));
   }
   for (const rel of assets) output.set(rel, fs.readFileSync(path.join(vault,rel)));
   const settings = JSON.parse(fs.readFileSync(path.join(root,'Tools','site.json'),'utf8'));
   scan(JSON.stringify(settings));
   const sections = [
-    { title:'Learning', slug:'learning', description:'공부한 개념과 기술, 구현하며 배운 내용을 정리합니다.' },
-    { title:'Research', slug:'research', description:'직접 하는 연구의 문제와 접근법, 실험 과정과 결과를 기록합니다.' },
-    { title:'Paper Reviews', slug:'paper-reviews', description:'읽은 논문의 문제와 방법, 결과와 한계를 제 관점에서 정리합니다.' },
-    { title:'Notes', slug:'notes', description:'연구하다 떠오른 질문과 가설, 아이디어와 짧은 메모를 모읍니다.' },
+    { title:'Learning', slug:'learning', description:'Concepts, technical foundations, and implementation takeaways.' },
+    { title:'Research', slug:'research', description:'Research problems, methods, experiments, and findings.' },
+    { title:'Paper Reviews', slug:'paper-reviews', description:'Summaries and critical notes on papers I read.' },
+    { title:'Notes', slug:'notes', description:'Questions, hypotheses, ideas, and short reflections.' },
   ];
   const header = (title, home=false) => `---\ntitle: ${JSON.stringify(title)}\npublish: true\ndraft: false\ncssclasses: [knowledge-landing${home ? ', knowledge-home' : ''}]\n---\n\n`;
-  const rows = [...selected].map((rel) => notes.get(rel)).sort((a,b) => b.meta.updated.localeCompare(a.meta.updated));
-  const sectionFor = ({meta}) => meta.type==='paper' ? 'paper-reviews' :
-    meta.category==='Insight' || ['question','hypothesis','reflection'].includes(meta.type) ? 'notes' :
-    meta.category==='Research' || ['experiment','project'].includes(meta.type) ? 'research' : 'learning';
+  const rows = [...selected].filter((rel)=>rel!=='About.md').map((rel) => notes.get(rel)).sort((a,b) => b.meta.updated.localeCompare(a.meta.updated));
+  const sectionFor = ({meta,rel}) => {
+    const section = {Learning:'learning',Research:'research','Paper Reviews':'paper-reviews',Notes:'notes'}[rel.split('/')[0]];
+    if (section) return section;
+    if (meta.type==='paper') return 'paper-reviews';
+    return meta.category==='Insight' || ['question','hypothesis','reflection','note'].includes(meta.type) ? 'notes' : 'learning';
+  };
   const list = (items) => items.map((n) => `- [${n.meta.title.replace(/[\[\]]/g,'')}](${encodeURI(n.rel.replace(/\.md$/,''))}) · ${n.meta.language} · ${n.meta.updated}`).join('\n');
-  output.set('index.md',Buffer.from(header(settings.title,true)+settings.description+'\n\n## Explore\n\n'+sections.map((s)=>`- **[${s.title}](${s.slug})** ${s.description}`).join('\n')+'\n\n## 최근 공개 글\n\n'+(list(rows.slice(0,10)) || '아직 공개한 글이 없습니다.')+'\n'));
+  const socialInline = Object.entries(settings.links || {}).map(([name,url])=>`[${name}](${url})`).join(' · ');
+  const homeAbout = [
+    '> [!info] About',
+    ...settings.about.split('\n').map((line) => (line ? `> ${line}` : '>')),
+    ...(socialInline ? ['>', `> Find me on ${socialInline}.`] : []),
+  ].join('\n');
+  const cardItem = (s) => {
+    const latest = rows.filter((n) => sectionFor(n) === s.slug).slice(0, 2);
+    const lines = latest.length
+      ? latest.map((n) => `  - [${n.meta.title.replace(/[\[\]]/g,'')}](${encodeURI(n.rel.replace(/\.md$/,''))})`)
+      : ['  - *No posts yet.*'];
+    return `- **[${s.title}](${s.slug})**\n${lines.join('\n')}`;
+  };
+  output.set('index.md',Buffer.from(header(settings.title,true)+settings.description+'\n\n'+homeAbout+'\n\n## What\'s Inside\n\n'+sections.map(cardItem).join('\n')+'\n\n## Recent Posts\n\n'+(list(rows.slice(0,10)) || 'No published posts yet.')+'\n'));
   for (const section of sections) {
     const items=rows.filter((n)=>sectionFor(n)===section.slug);
-    output.set(`${section.slug}.md`,Buffer.from(header(section.title)+section.description+'\n\n'+(list(items) || '아직 공개한 글이 없습니다.')+'\n'));
+    output.set(`${section.slug}.md`,Buffer.from(header(section.title)+section.description+'\n\n'+(list(items) || 'No published posts yet.')+'\n'));
   }
   const social = Object.entries(settings.links || {}).map(([name,url])=>`- [${name}](${url})`).join('\n');
-  output.set('about.md',Buffer.from(header('About')+settings.about+'\n\n'+social+'\n'));
+  if (!selected.has('About.md')) output.set('about.md',Buffer.from(header('About')+settings.about+'\n\n'+social+'\n'));
   // Private paths and titles must not be copied into generated pages or indexes.
   const privateMarkers = [...notes.values()].filter((n) => !selected.has(n.rel) && categories.has(n.rel.split('/')[0])).flatMap((n) => [n.rel, n.meta.title]).filter((s) => typeof s === 'string' && s.length >= 5);
   for (const [rel,bytes] of output) {

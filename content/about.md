@@ -5,6 +5,8 @@ draft: false
 cssclasses: [knowledge-landing]
 ---
 
-AI와 security에 관해 공부하고 연구하며 기록합니다.
+Hi, I'm **Yeji Cho**, exploring the intersection of *AI* and *security*.
+
+Think of this space as a living map of my studies, research, and random curiosity — a place where scattered notes sit side by side until they quietly connect into new insights. Thanks for stopping by!
 
 - [GitHub](https://github.com/yj-aisec)

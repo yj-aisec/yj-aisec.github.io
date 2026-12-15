@@ -165,7 +165,7 @@ plugins:
       position: beforeBody
       priority: 30
   - source: "@quartz-community/page-title"
-    enabled: false
+    enabled: true
     layout:
       position: left
       priority: 10
